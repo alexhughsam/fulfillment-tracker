@@ -11,10 +11,9 @@ One small app, one container, one place your data lives. Simple beats clever.
 | Piece | Choice | Why |
 |---|---|---|
 | App | SvelteKit + TypeScript, single deployable | Fast on phones, tiny bundle, SSR + API routes in one codebase |
-| Database | SQLite via Drizzle, on a persistent volume | One file, zero ops, trivially exportable; replicated off-box with Litestream |
-| Audio storage | S3-compatible object storage (Tigris on Fly.io) | Durable, cheap, survives any container restart |
-| Durability | Litestream streams the SQLite file to the same bucket continuously | DB and audio both survive total machine loss |
-| Hosting | Fly.io: one shared-cpu VM + 1GB volume + Tigris bucket (~$0–5/mo) | Single `fly deploy`, persistent volume, integrated object storage |
+| Database | Neon Postgres (Vercel Marketplace, free tier) via Drizzle | Managed, durable, one click from the Vercel dashboard |
+| Audio storage | Vercel Blob | Durable object storage, one click, direct client uploads dodge serverless body limits |
+| Hosting | Vercel Hobby (free) — auto-deploys from GitHub | Zero maintenance for years; likely $0/mo total |
 | Auth | One password → argon2 hash → long-lived httpOnly session cookie | It's just you; stays logged in on your home-screen app for months |
 | PWA | Web manifest + service worker, installable, app-like on iOS Safari | The "website on my home screen" requirement |
 
@@ -81,17 +80,14 @@ The builder never grades its own work. After the build:
 7. Deploy end-to-end (Fly.io, Litestream, Tigris) + deploy docs
 8. Grader loop until the bar holds
 
-## OPEN questions (the one pass)
+## Decisions (signed off 2026-07-06)
 
-1. **Deploy access.** No credentials exist in this environment — the placeholders in
-   PROMPT.md were left unfilled. Either give me a Fly.io API token (I deploy and verify
-   against the live app, which is what the bar asks for), or I ship everything
-   deploy-ready with a one-command script + step-by-step docs and you run the deploy.
-2. **Transcription engine.** OpenAI Whisper API (best quality, ~$0.006/min, needs your
-   API key as a deploy secret) vs self-hosted whisper.cpp (free, private, needs a
-   slightly bigger VM) vs none (audio-only, weakens the export bar).
-3. **Budget.** The prompt's budget placeholder is unfilled. ~$5/mo covers the
-   recommended stack.
-4. **Progress doc.** I can't post to simplemarkdowneditor.com without a doc URL or
-   account. Default: progress via commits + this session; or give me an editable doc
-   link and I'll post screenshots/status there and watch it for your comments.
+1. **Hosting: Vercel** (owner's call — "better long-term, I can prob just do Vercel").
+   Vercel Hobby + Neon Postgres + Vercel Blob, all one-click, likely $0/mo. I build
+   deploy-ready and verify against a real production build; owner connects the repo and
+   runs the ~5-minute deploy per DEPLOY.md.
+2. **Transcription: OpenAI Whisper API** (~$0.006/min). Owner's API key goes in as a
+   deploy secret; the app degrades gracefully (audio kept, transcript pending) if the
+   key is absent or a call fails.
+3. **Budget: ~$5/month.** Expected actual: ~$0 hosting + transcription pennies.
+4. **Progress: commits + this session.** No external progress doc.
