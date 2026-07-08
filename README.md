@@ -1,42 +1,31 @@
-# sv
+# Fulfillment Tracker
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A private, single-user, mobile-first PWA for tracking daily fulfillment
+(-2…+2), voice + text journaling, custom trackers, a GitHub-style year
+heatmap, trends, and a complete agent-ready export (real audio + text).
 
-## Creating a project
+- **Deploy it** → [DEPLOY.md](DEPLOY.md) (~5 minutes on Vercel)
+- **Work on it** → [HANDOFF.md](HANDOFF.md) (architecture, sharp edges, runbook)
+- **Why it's shaped this way** → [PLAN.md](PLAN.md) · original brief in [PROMPT.md](PROMPT.md)
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Quick start (development)
 
-```sh
-# create a new project
-npx sv create my-app
+```bash
+pnpm install && pnpm approve-builds   # select all
+scripts/dev-db.sh start               # local Postgres 16 on :5433
+export DATABASE_URL=postgres://ft@127.0.0.1:5433/ft
+pnpm db:migrate
+SESSION_SECRET=dev APP_PASSWORD=dev pnpm dev
 ```
 
-To recreate this project with the same configuration:
+## Verification suite
 
-```sh
-# recreate this project
-npx sv@0.16.2 create --template minimal --types ts --no-install app
+Drives the real production build like a phone user (recording, offline,
+kill-mid-action, export-and-unzip):
+
+```bash
+pnpm build && pnpm test
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Stack: SvelteKit (Svelte 5) · Drizzle + Postgres (Neon) · Vercel Blob ·
+OpenAI Whisper · offline-first IndexedDB sync.

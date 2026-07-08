@@ -100,16 +100,16 @@
 		</div>
 	</div>
 
-	<div class="scroll" bind:this={scroller} data-testid="heatmap">
-		<div class="grid-wrap">
-			<div class="months">
-				{#each weeks as week, i (i)}
-					<span class="mlabel">{monthLabel(week)}</span>
-				{/each}
-			</div>
-			<div class="body">
-				<div class="dows" aria-hidden="true">
-					<span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+	<div class="hwrap">
+		<div class="dows" aria-hidden="true">
+			<span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
+		</div>
+		<div class="scroll" bind:this={scroller} data-testid="heatmap">
+			<div class="grid-wrap" data-testid="heatmap-grid">
+				<div class="months">
+					{#each weeks as week, i (i)}
+						<span class="mlabel">{monthLabel(week)}</span>
+					{/each}
 				</div>
 				<div class="grid">
 					{#each weeks as week, i (i)}
@@ -183,18 +183,22 @@
 		opacity: 0.35;
 	}
 
+	.hwrap {
+		display: flex;
+	}
 	.scroll {
 		overflow-x: auto;
 		padding-bottom: 6px;
 		-webkit-overflow-scrolling: touch;
+		flex: 1;
 	}
 	.grid-wrap {
 		width: max-content;
 	}
 	.months {
 		display: flex;
-		margin-left: 34px;
 		margin-bottom: 4px;
+		height: 14px;
 	}
 	.mlabel {
 		width: 14px;
@@ -204,16 +208,15 @@
 		overflow: visible;
 		white-space: nowrap;
 	}
-	.body {
-		display: flex;
-	}
 	.dows {
 		display: grid;
 		grid-template-rows: repeat(7, 12px);
 		gap: 2px;
 		width: 34px;
+		flex-shrink: 0;
 		font-size: 0.6rem;
 		color: var(--ink-3);
+		margin-top: 18px; /* aligns with the grid below the month labels */
 	}
 	.dows span {
 		line-height: 12px;

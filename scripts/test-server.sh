@@ -10,6 +10,7 @@ runpg() {
 }
 
 scripts/dev-db.sh start >/dev/null 2>&1 || true
+runpg "$PGBIN/psql -h 127.0.0.1 -p 5433 -U ft -d postgres -c \"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='ft_test' AND pid <> pg_backend_pid()\"" >/dev/null
 runpg "$PGBIN/psql -h 127.0.0.1 -p 5433 -U ft -d postgres -c 'DROP DATABASE IF EXISTS ft_test'" >/dev/null
 runpg "$PGBIN/createdb -h 127.0.0.1 -p 5433 -U ft ft_test" >/dev/null
 
