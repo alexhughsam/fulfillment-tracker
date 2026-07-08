@@ -35,6 +35,10 @@
 				});
 				cur.setDate(cur.getDate() + 1);
 			}
+			// The grid ends at the current week — GitHub-style. Rendering
+			// invisible future weeks would leave the default (right-scrolled)
+			// view staring at blank space instead of the data.
+			if (week.every((c) => c.future)) break;
 			out.push(week);
 		}
 		return out;
@@ -241,8 +245,10 @@
 		background: transparent;
 	}
 	.empty {
-		background: var(--f-empty);
-		box-shadow: inset 0 0 0 1px var(--hairline);
+		/* hollow, not filled — a "meh day" (solid gray) can never be confused
+		   with "didn't log" at a glance, in either theme */
+		background: transparent;
+		box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 45%, transparent);
 	}
 	.neg2 { background: var(--f-neg2); }
 	.neg1 { background: var(--f-neg1); }

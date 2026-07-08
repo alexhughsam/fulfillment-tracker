@@ -47,12 +47,12 @@ test('heatmap renders a legible year and links to days', async ({ page, request 
 	await page.getByRole('button', { name: 'Previous year' }).click();
 	await page.waitForTimeout(800);
 	await page.screenshot({ path: 'test-results/heatmap-light.png', fullPage: true });
+	await page.setViewportSize({ width: 1000, height: 900 }); // whole year in frame
 	await page
 		.getByTestId('heatmap-grid')
 		.screenshot({ path: 'test-results/heatmap-grid-light.png' });
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await page.waitForTimeout(300);
-	await page.screenshot({ path: 'test-results/heatmap-dark.png', fullPage: true });
 	await page
 		.getByTestId('heatmap-grid')
 		.screenshot({ path: 'test-results/heatmap-grid-dark.png' });

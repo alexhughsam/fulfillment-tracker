@@ -56,10 +56,12 @@ async function shot(url, name, opts = {}) {
 }
 await page.emulateMedia({ colorScheme: 'light' });
 await shot('/calendar', 'heatmap-light', { full: true });
+await page.setViewportSize({ width: 1000, height: 900 }); // whole year in frame
 await shot('/calendar', 'heatmap-grid-light', { element: '[data-testid=heatmap-grid]' });
 await page.emulateMedia({ colorScheme: 'dark' });
-await shot('/calendar', 'heatmap-dark', { full: true });
 await shot('/calendar', 'heatmap-grid-dark', { element: '[data-testid=heatmap-grid]' });
+await page.setViewportSize(devices['iPhone 14'].viewport);
+await shot('/calendar', 'heatmap-dark', { full: true });
 await shot('/', 'today-dark');
 await shot('/day/2026-06-12', 'day-launchday-dark', { full: true });
 await shot('/trends', 'trends-dark', {
