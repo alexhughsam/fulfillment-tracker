@@ -55,12 +55,23 @@
 
 	onMount(() => {
 		void loadTrackers();
-		void load(day);
 		const off = onDayChanged((d) => {
 			if (d === day) void getCachedDay(d).then((v) => (data = v));
 		});
-		return off;
+		// Backgrounding the app must never lose a note that's still inside the
+		// debounce window — commit immediately when the page goes hidden.
+		const commitOnHide = () => {
+			if (document.visibilityState === 'hidden') commitNote();
+		};
+		document.addEventListener('visibilitychange', commitOnHide);
+		window.addEventListener('pagehide', commitNote);
+		return () => {
+			off();
+			document.removeEventListener('visibilitychange', commitOnHide);
+			window.removeEventListener('pagehide', commitNote);
+		};
 	});
+	// runs on mount and again if `day` ever changes in place
 	$effect(() => {
 		void load(day);
 	});
@@ -86,17 +97,19 @@
 		});
 	}
 
-	// Note autosave: local cache immediately, server op debounced.
+	// Note autosave: local cache immediately, server op debounced. Blur or
+	// hiding the page commits instantly.
 	let noteTimer: ReturnType<typeof setTimeout> | null = null;
+	let noteDirty = false;
 	function noteChanged() {
 		data = { ...data, note: noteDraft };
+		noteDirty = true;
 		if (noteTimer) clearTimeout(noteTimer);
-		const text = noteDraft;
-		noteTimer = setTimeout(() => {
-			void enqueueOp({ id: crypto.randomUUID(), type: 'note', day, text, updatedAt: now() });
-		}, 600);
+		noteTimer = setTimeout(commitNote, 500);
 	}
-	function noteBlur() {
+	function commitNote() {
+		if (!noteDirty) return;
+		noteDirty = false;
 		if (noteTimer) clearTimeout(noteTimer);
 		void enqueueOp({ id: crypto.randomUUID(), type: 'note', day, text: noteDraft, updatedAt: now() });
 	}
@@ -130,7 +143,7 @@
 	placeholder="Write about your day…"
 	bind:value={noteDraft}
 	oninput={noteChanged}
-	onblur={noteBlur}
+	onblur={commitNote}
 	disabled={!loaded}
 	data-testid="note"
 ></textarea>

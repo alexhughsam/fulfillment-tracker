@@ -66,9 +66,10 @@ async function refreshPendingCount(): Promise<void> {
 // ---------- capture entry points ----------
 
 export async function enqueueOp(op: Op): Promise<void> {
+	// Durable intent FIRST — if the app dies mid-chain, the op still syncs.
+	await idbPut('ops', opKey(op), op);
 	const cached = await getCachedDay(op.day);
 	await putCachedDay(applyOp(cached, op));
-	await idbPut('ops', opKey(op), op);
 	await refreshPendingCount();
 	void flush();
 }
@@ -96,16 +97,24 @@ export async function getLocalMemoBlob(id: string): Promise<Blob | undefined> {
 // ---------- flush ----------
 
 let flushing = false;
+let rerunRequested = false;
 let backoffMs = 0;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 export async function flush(): Promise<void> {
-	if (flushing) return;
+	if (flushing) {
+		// Something new arrived mid-flush — pick it up before going idle.
+		rerunRequested = true;
+		return;
+	}
 	flushing = true;
 	syncState.syncing = true;
 	try {
-		await flushOps();
-		await flushMemos();
+		do {
+			rerunRequested = false;
+			await flushOps();
+			await flushMemos();
+		} while (rerunRequested);
 		syncState.offline = false;
 		syncState.error = null;
 		backoffMs = 0;

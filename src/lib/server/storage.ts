@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/private';
 import { put, del } from '@vercel/blob';
 import { mkdir, writeFile, readFile, unlink } from 'node:fs/promises';
-import { join, normalize } from 'node:path';
+import { join, normalize, dirname } from 'node:path';
 
 // Two drivers, one interface:
 //  - 'blob'  — Vercel Blob. Audio uploads go browser -> Blob directly (client upload),
@@ -28,7 +28,7 @@ function localPath(key: string): string {
 /** Store a buffer (local driver only path for audio; blob driver uses client uploads). */
 export async function storeLocal(key: string, data: Buffer): Promise<{ url: string }> {
 	const path = localPath(key);
-	await mkdir(join(dataDir(), 'audio'), { recursive: true });
+	await mkdir(dirname(path), { recursive: true });
 	await writeFile(path, data);
 	return { url: `/api/audio/${key}` };
 }
