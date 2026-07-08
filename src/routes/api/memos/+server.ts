@@ -36,8 +36,10 @@ export async function POST({ request }) {
 		.onConflictDoNothing();
 
 	// Transcribe inline — the client isn't waiting on this request, and the
-	// memo stays 'pending' for retry if this times out or fails.
-	await transcribeMemo(b.id);
+	// memo stays 'pending' for retry if this fails. Soft 25s cap so a long
+	// memo can never push this function into the platform timeout: the row
+	// is already saved, and the retry endpoint picks the transcript up later.
+	await Promise.race([transcribeMemo(b.id), new Promise((r) => setTimeout(r, 25_000))]);
 
 	const [memo] = await db.select().from(tables.memos).where(eq(tables.memos.id, b.id));
 	return json({

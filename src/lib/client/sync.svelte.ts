@@ -20,6 +20,9 @@ export const syncState = $state({
 interface QueuedMemo {
 	meta: Omit<MemoInfo, 'url' | 'transcript' | 'transcriptStatus' | 'local'>;
 	blob: Blob;
+	/** set once the audio bytes are in storage, so a failed registration
+	 *  retry never re-uploads (and never orphans a second blob object) */
+	uploaded?: { url: string; storageKey: string };
 }
 
 // ---------- day cache ----------
@@ -65,13 +68,13 @@ async function refreshPendingCount(): Promise<void> {
 
 // ---------- capture entry points ----------
 
-export async function enqueueOp(op: Op): Promise<void> {
+export async function enqueueOp(op: Op, opts: { flush?: boolean } = {}): Promise<void> {
 	// Durable intent FIRST — if the app dies mid-chain, the op still syncs.
 	await idbPut('ops', opKey(op), op);
 	const cached = await getCachedDay(op.day);
 	await putCachedDay(applyOp(cached, op));
 	await refreshPendingCount();
-	void flush();
+	if (opts.flush !== false) void flush();
 }
 
 export async function enqueueMemo(meta: QueuedMemo['meta'], blob: Blob): Promise<void> {
@@ -161,7 +164,10 @@ async function flushMemos(): Promise<void> {
 		const ext = meta.mime.includes('webm') ? 'webm' : meta.mime.includes('ogg') ? 'ogg' : 'm4a';
 		const path = `memos/${meta.day}/${meta.id}.${ext}`;
 
-		if (storageDriver() === 'blob') {
+		if (value.uploaded) {
+			// audio already in storage from a previous attempt — just register
+			({ url, storageKey } = value.uploaded);
+		} else if (storageDriver() === 'blob') {
 			const result = await upload(path, blob, {
 				access: 'public',
 				handleUploadUrl: '/api/blob-upload',
@@ -177,6 +183,9 @@ async function flushMemos(): Promise<void> {
 			});
 			if (!res.ok) throw new Error(`audio upload failed (${res.status})`);
 			({ url, storageKey } = await res.json());
+		}
+		if (!value.uploaded) {
+			await idbPut('memoQueue', key, { ...value, uploaded: { url, storageKey } });
 		}
 
 		const res = await fetch('/api/memos', {

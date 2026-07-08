@@ -179,8 +179,19 @@ Commit history tells the story; as of this handoff:
 - Icons generated; manifest + apple meta in place; layout/tab-bar/login/Today/day
   pages built.
 
-NOT started: service worker, calendar heatmap, trends, settings (tracker mgmt UI),
-export UI+ZIP, Playwright suite, seed script, grader loop, DEPLOY.md, vercel.json.
+UPDATE (post-handoff, same session): everything in §6 is now BUILT — service
+worker, heatmap, trends, settings, export, the 13-test Playwright suite (all
+green against the production build), seed + grader tooling, DEPLOY.md and
+vercel.json. The fresh-context grader loop ran: export-reconstruction PASS,
+adversarial grader found no bar-breaker (its S3/M1/M3–M7 findings are fixed;
+see the two accepted trade-offs added to §7). Remaining honest caveats:
+1. **Prod audio privacy (grader S1)**: Vercel Blob audio is public-but-
+   unguessable (capability URLs); disclosed in DEPLOY.md — an owner decision,
+   the alternative is an authed streaming proxy.
+2. **Two-simultaneous-editors note (grader S2)**: the day note is whole-value
+   LWW; editing the same day's note on two devices at once silently keeps
+   only the later write. Accepted for a single-user app (simple beats
+   clever); a merge/CRDT is the fix if it ever bites.
 
 ## 6. Remaining work — ordered, specified, with acceptance criteria
 

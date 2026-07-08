@@ -9,7 +9,8 @@
 		refreshDay,
 		enqueueOp,
 		emptyDay,
-		onDayChanged
+		onDayChanged,
+		flush
 	} from '$lib/client/sync.svelte';
 	import FulfillmentPicker from './FulfillmentPicker.svelte';
 	import TrackerRows from './TrackerRows.svelte';
@@ -97,21 +98,22 @@
 		});
 	}
 
-	// Note autosave: local cache immediately, server op debounced. Blur or
-	// hiding the page commits instantly.
+	// Note autosave: every keystroke lands durably in IndexedDB right away
+	// (ops coalesce by target, so this stays one queue entry); only the
+	// network flush is debounced. Blur or hiding the page flushes instantly.
 	let noteTimer: ReturnType<typeof setTimeout> | null = null;
-	let noteDirty = false;
 	function noteChanged() {
 		data = { ...data, note: noteDraft };
-		noteDirty = true;
+		void enqueueOp(
+			{ id: crypto.randomUUID(), type: 'note', day, text: noteDraft, updatedAt: now() },
+			{ flush: false }
+		);
 		if (noteTimer) clearTimeout(noteTimer);
 		noteTimer = setTimeout(commitNote, 500);
 	}
 	function commitNote() {
-		if (!noteDirty) return;
-		noteDirty = false;
 		if (noteTimer) clearTimeout(noteTimer);
-		void enqueueOp({ id: crypto.randomUUID(), type: 'note', day, text: noteDraft, updatedAt: now() });
+		void flush();
 	}
 
 	async function deleteMemo(id: string) {

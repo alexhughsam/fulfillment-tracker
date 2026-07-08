@@ -47,7 +47,9 @@ test('heatmap renders a legible year and links to days', async ({ page, request 
 	await page.getByRole('button', { name: 'Previous year' }).click();
 	await page.waitForTimeout(800);
 	await page.screenshot({ path: 'test-results/heatmap-light.png', fullPage: true });
-	await page.setViewportSize({ width: 1000, height: 900 }); // whole year in frame
+	// whole-year grid capture: desktop width + uncap the phone content column
+	await page.setViewportSize({ width: 1100, height: 900 });
+	await page.addStyleTag({ content: 'main{max-width:none !important}' });
 	await page
 		.getByTestId('heatmap-grid')
 		.screenshot({ path: 'test-results/heatmap-grid-light.png' });
