@@ -246,9 +246,9 @@
 	}
 	.empty {
 		/* hollow, not filled — a "meh day" (solid gray) can never be confused
-		   with "didn't log" at a glance, in either theme */
+		   with "didn't log" at a glance; faint so unlogged space recedes */
 		background: transparent;
-		box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 45%, transparent);
+		box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-3) 28%, transparent);
 	}
 	.neg2 { background: var(--f-neg2); }
 	.neg1 { background: var(--f-neg1); }
